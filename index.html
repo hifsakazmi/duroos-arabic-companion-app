@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Madinah Book 1 — Arabic Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FBF6ED; --bg2:#F3EADB; --card:#FFFFFF;
+    --ink:#2C2620; --muted:#9A8F7E; --line:#EADFCB;
+    --primary:#E1623D; --primary-d:#B9472A;
+    --accent:#138A82; --accent-d:#0C645E;
+    --gold:#E6A516; --gold-d:#C2820A;
+    --good:#138A82; --good-bg:#E2F2F0; --good-d:#0C645E;
+    --bad:#D24B43; --bad-bg:#FBE9E8; --bad-d:#A8352E;
+    --warn-bg:#FBF0D6;
+    --radius:20px; --shadow:0 10px 30px rgba(58,40,20,.10);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Nunito',system-ui,sans-serif;
+    background:
+      radial-gradient(1200px 600px at 90% -10%, #FCEFE0 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #E9F4F2 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink); min-height:100vh; overflow-x:hidden;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:18px 18px 130px;}
+  .ar{font-family:'Noto Naskh Arabic','Amiri',serif;direction:rtl;}
+
+  .topbar{display:flex;align-items:center;gap:14px;padding:6px 2px 18px;}
+  .brand{display:flex;align-items:center;gap:11px;flex:1;min-width:0;}
+  .logo{width:42px;height:42px;border-radius:13px;flex:none;
+    background:linear-gradient(145deg,var(--primary),#EE7A52);
+    display:grid;place-items:center;color:#fff;font-size:22px;
+    box-shadow:0 6px 14px rgba(225,98,61,.35);}
+  .brand h1{font-family:'Baloo 2',cursive;font-size:20px;line-height:1;margin:0;font-weight:800;}
+  .brand p{margin:3px 0 0;font-size:12.5px;color:var(--muted);font-weight:700;}
+  .stat{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;
+    color:var(--gold-d);background:var(--warn-bg);padding:8px 12px;border-radius:14px;border:1px solid #F2E1B7;}
+
+  .section-h{font-family:'Baloo 2',cursive;font-weight:700;font-size:16px;margin:20px 4px 12px;}
+  .hint{font-size:13px;color:var(--muted);font-weight:600;margin:0 4px 14px;line-height:1.5;}
+
+  .seg{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--line);
+    border-radius:16px;padding:5px;margin:0 0 8px;}
+  .seg-btn{flex:1;border:none;background:transparent;cursor:pointer;border-radius:12px;
+    padding:10px 8px;font-family:'Baloo 2',cursive;font-weight:700;font-size:13.5px;color:var(--muted);
+    transition:.15s;line-height:1.2;}
+  .seg-btn .a{font-family:'Noto Naskh Arabic',serif;font-size:14px;}
+  .seg-btn.on{background:#fff;color:var(--primary);box-shadow:0 3px 8px rgba(0,0,0,.06);}
+
+  .lessons{display:flex;flex-direction:column;gap:12px;}
+  .lesson{position:relative;display:flex;align-items:center;gap:14px;background:var(--card);
+    border:2px solid var(--line);border-radius:var(--radius);padding:14px 14px 14px 16px;cursor:pointer;
+    transition:transform .12s ease, border-color .15s ease, box-shadow .15s ease;user-select:none;}
+  .lesson:active{transform:scale(.985);}
+  .lesson.sel{border-color:var(--primary);box-shadow:0 8px 22px rgba(225,98,61,.15);background:#FFFCFA;}
+  .l-emoji{width:54px;height:54px;border-radius:16px;flex:none;font-size:27px;display:grid;place-items:center;color:#fff;}
+  .l-body{flex:1;min-width:0;}
+  .l-title{font-family:'Noto Naskh Arabic',serif;font-weight:700;font-size:21px;line-height:1.25;direction:rtl;}
+  .l-sub{font-size:13.5px;font-weight:800;color:var(--ink);margin-top:2px;}
+  .l-sub .a{font-family:'Noto Naskh Arabic',serif;font-weight:700;}
+  .l-meta{font-size:12px;color:var(--muted);font-weight:700;margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .pill{background:var(--bg2);border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:800;color:#8a7b62;}
+  .check{width:28px;height:28px;border-radius:9px;flex:none;border:2.5px solid var(--line);
+    display:grid;place-items:center;transition:.15s;background:#fff;}
+  .lesson.sel .check{background:var(--primary);border-color:var(--primary);}
+  .check svg{width:16px;height:16px;opacity:0;transform:scale(.5);transition:.15s;}
+  .lesson.sel .check svg{opacity:1;transform:scale(1);}
+
+  .selectall{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 4px;}
+  .link-btn{background:none;border:none;font-family:'Nunito';font-weight:800;font-size:13.5px;color:var(--accent);cursor:pointer;padding:6px 4px;}
+
+  .btn{font-family:'Baloo 2',cursive;font-weight:700;letter-spacing:.3px;border:none;border-radius:16px;
+    cursor:pointer;font-size:16px;color:#fff;padding:15px 18px;width:100%;
+    transition:transform .06s ease, filter .15s;box-shadow:0 5px 0 var(--primary-d);background:var(--primary);}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--primary-d);}
+  .btn:disabled{filter:grayscale(.6) opacity(.55);cursor:not-allowed;}
+  .btn.teal{background:var(--accent);box-shadow:0 5px 0 var(--accent-d);}
+  .btn.teal:active{box-shadow:0 1px 0 var(--accent-d);}
+  .btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 5px 0 var(--line);}
+  .btn.ghost:active{box-shadow:0 1px 0 var(--line);}
+
+  .startbar{position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:linear-gradient(180deg, rgba(251,246,237,0) 0%, var(--bg) 28%);padding:22px 18px 20px;}
+  .startbar .inner{max-width:560px;margin:0 auto;display:flex;gap:12px;align-items:center;}
+  .startbar .count{font-weight:900;font-size:13px;color:var(--muted);white-space:nowrap;}
+
+  .screen{display:none;}
+  .screen.on{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .pr-top{display:flex;align-items:center;gap:14px;padding:4px 0 16px;}
+  .close{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);background:#fff;
+    font-size:20px;color:var(--muted);cursor:pointer;flex:none;font-weight:800;line-height:1;}
+  .progress{flex:1;height:16px;background:var(--bg2);border-radius:999px;overflow:hidden;border:1px solid var(--line);}
+  .progress > i{display:block;height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--accent),#2bb5ab);transition:width .4s cubic-bezier(.3,1,.4,1);}
+
+  .card-area{min-height:54vh;display:flex;flex-direction:column;justify-content:center;}
+  .prompt-q{text-align:center;font-family:'Baloo 2',cursive;font-weight:700;font-size:18px;color:var(--ink);margin-bottom:4px;}
+  .prompt-q.ar{font-family:'Noto Naskh Arabic',serif;font-size:22px;}
+  .prompt-sub{text-align:center;font-size:13px;color:var(--muted);font-weight:700;margin-bottom:16px;min-height:6px;}
+
+  .flip{perspective:1400px;}
+  .flip-inner{position:relative;width:100%;min-height:300px;
+    transition:transform .55s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d;cursor:pointer;}
+  .flip.flipped .flip-inner{transform:rotateY(180deg);}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:var(--card);border:2px solid var(--line);border-radius:26px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    padding:26px;box-shadow:var(--shadow);text-align:center;}
+  .face.back{transform:rotateY(180deg);background:#FFFDF8;}
+  .emoji-big{font-size:84px;line-height:1;margin-bottom:4px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.12));}
+  .word-ar{font-family:'Noto Naskh Arabic',serif;direction:rtl;font-weight:700;font-size:54px;line-height:1.3;color:var(--ink);}
+  .tap-hint{font-size:12.5px;color:var(--muted);font-weight:800;letter-spacing:.4px;text-transform:uppercase;margin-top:6px;}
+  .translit{font-size:20px;font-weight:800;color:var(--primary);font-style:italic;}
+  .meaning{font-family:'Baloo 2',cursive;font-weight:700;font-size:30px;color:var(--ink);}
+  .back .word-ar{font-size:40px;margin-top:4px;}
+
+  .answer-row{display:flex;gap:12px;margin-top:18px;}
+
+  .mcq-cue{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px 0 18px;min-height:96px;justify-content:center;}
+  .opts{display:flex;flex-direction:column;gap:11px;}
+  .opt{width:100%;background:#fff;border:2px solid var(--line);border-radius:16px;padding:16px 18px;cursor:pointer;
+    box-shadow:0 4px 0 var(--line);transition:transform .06s, border-color .12s, background .12s, box-shadow .12s;
+    font-family:'Noto Naskh Arabic',serif;direction:rtl;text-align:right;font-weight:700;font-size:26px;color:var(--ink);}
+  .opt.latin{font-family:'Baloo 2',cursive;direction:ltr;text-align:center;font-size:19px;}
+  .opt:not([disabled]):active{transform:translateY(3px);box-shadow:0 1px 0 var(--line);}
+  .opt.correct{border-color:var(--good);background:var(--good-bg);box-shadow:0 4px 0 var(--good-d);color:var(--good-d);}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-bg);box-shadow:0 4px 0 var(--bad-d);color:var(--bad-d);}
+  .opt[disabled]{cursor:default;}
+  .result{text-align:center;font-family:'Baloo 2',cursive;font-weight:700;font-size:16px;margin:16px 0 12px;}
+  .result.ok{color:var(--good-d);} .result.no{color:var(--bad-d);}
+
+  .done{text-align:center;padding:30px 6px;}
+  .done .trophy{font-size:74px;filter:drop-shadow(0 10px 14px rgba(0,0,0,.12));}
+  .done h2{font-family:'Baloo 2',cursive;font-size:26px;margin:10px 0 4px;}
+  .done p{color:var(--muted);font-weight:700;margin:0 0 22px;}
+  .scorecards{display:flex;gap:12px;justify-content:center;margin:0 0 26px;}
+  .sc{flex:1;max-width:160px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 10px;}
+  .sc.gold{border-color:#F2E1B7;background:var(--warn-bg);}
+  .sc.teal{border-color:#CDE9E6;background:var(--good-bg);}
+  .sc b{display:block;font-family:'Baloo 2',cursive;font-size:26px;line-height:1;}
+  .sc.gold b{color:var(--gold-d);} .sc.teal b{color:var(--accent-d);}
+  .sc span{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+
+  .foot{text-align:center;font-size:11.5px;color:#B6A98F;font-weight:700;margin-top:30px;line-height:1.6;}
+  .foot code{background:var(--bg2);padding:1px 5px;border-radius:5px;}
+  @media (max-width:380px){.word-ar{font-size:46px;}.emoji-big{font-size:70px;}.meaning{font-size:25px;}.opt{font-size:23px;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo">ا</div>
+      <div><h1>Madinah&nbsp;1</h1><p>Durūs al‑Lughah al‑‘Arabiyyah</p></div>
+    </div>
+    <div class="stat">✦ <span id="xpVal">0</span> XP</div>
+  </div>
+
+  <div class="screen on" id="selectScreen">
+    <div class="section-h">Choose a practice mode</div>
+    <div class="seg" id="modeSeg">
+      <button class="seg-btn on" data-mode="flip"><span class="a">بِطَاقَات</span> · Flashcards</button>
+      <button class="seg-btn" data-mode="mcq"><span class="a">اِخْتِيَار</span> · Multiple choice</button>
+    </div>
+    <p class="hint" id="modeHint">Tap a lesson to start it, or tick several and press <b>Practise</b> to mix them. Every word is fully vowelled (tashkīl) — mind the final letter.</p>
+
+    <div class="selectall">
+      <span class="pill" id="selSummary">0 selected</span>
+      <button class="link-btn" id="toggleAll">Select all</button>
+    </div>
+
+    <div class="lessons" id="lessonList"></div>
+
+    <div class="foot">
+      Vocabulary from <b>Lessons in Arabic Language, Book 1</b> by Dr. V. Abdur Raheem.<br>
+      Pictures are emoji stand‑ins. Edit the <code>LESSONS</code> data in this file to add your own cards.
+    </div>
+  </div>
+
+  <div class="screen" id="practiceScreen">
+    <div class="pr-top">
+      <button class="close" id="closeBtn">✕</button>
+      <div class="progress"><i id="bar"></i></div>
+    </div>
+    <div class="card-area" id="cardArea"></div>
+  </div>
+
+  <div class="screen" id="doneScreen">
+    <div class="done">
+      <div class="trophy" id="trophy">🏆</div>
+      <h2 id="doneTitle">Lesson complete!</h2>
+      <p id="doneSub"></p>
+      <div class="scorecards">
+        <div class="sc gold"><b id="dXp">0</b><span>XP earned</span></div>
+        <div class="sc teal"><b id="dAcc">0%</b><span id="dAccLbl">Correct</span></div>
+      </div>
+      <button class="btn" id="againBtn" style="margin-bottom:12px">Practise again</button>
+      <button class="btn ghost" id="homeBtn">Back to lessons</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="startbar" id="startBar">
+  <div class="inner">
+    <span class="count" id="cardCount">pick lessons</span>
+    <button class="btn teal" id="startBtn" disabled>Practise selected</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   HOW TO ADD OR EDIT CARDS
+   ----------------------------------------------------------------------------
+   Everything lives in the LESSONS array below. Each lesson looks like this:
+
+     {
+       n:"الدَّرْسُ الأَوَّلُ",          // Arabic lesson title (shown on the card)
+       ar:"هَذَا",                       // the lesson's topic word (small subtitle)
+       en:"This (near)",                 // English label for the topic
+       grammar:"Demonstrative · masculine",
+       emoji:"👆",                       // icon on the lesson tile
+
+       // ---- TEMPLATE 1: a FLASHCARD (vocabulary) -------------------------
+       words:[
+         {
+           ar:"بَيْتٌ",      // Arabic WITH full tashkeel, incl. the LAST letter
+           tr:"baytun",      // transliteration
+           en:"a house",     // meaning
+           img:"🏠",         // emoji picture, or "" for none
+           g:"m"             // grammatical gender: "m", "f", or null
+                             //   "m"  -> MCQ auto-builds  هَذَا + word
+                             //   "f"  -> MCQ auto-builds  هَذِهِ + word
+                             //   null -> MCQ asks the meaning instead
+         },
+         // ...add as many word objects as you like
+       ],
+
+       // ---- TEMPLATE 2: a custom MULTIPLE-CHOICE card --------------------
+       // Optional. Use when you want to write the options by hand, e.g. a
+       // picture of a mosque with two demonstrative choices.
+       mcqs:[
+         {
+           img:"🕌",                                   // picture shown
+           prompt:"اِخْتَرِ الصَّحِيحَ",                  // question (Arabic or English)
+           promptEn:"Which one is correct?",           // optional smaller subtitle
+           options:["هَذَا مَسْجِدٌ","هَذِهِ مَسْجِدٌ"], // 2 to 4 options
+           answer:0,                                    // index of correct option (0-based)
+           latin:false                                  // true if options are English text
+         },
+         // ...add more MCQ objects here
+       ]
+     }
+
+   Notes:
+   • "words" powers Flashcard mode AND auto-generates MCQs.
+   • "mcqs" is optional; those cards are added on top in MCQ mode.
+   • Keep tashkeel on every Arabic string, especially the final harakah.
+   ============================================================================ */
+
+const COLORS = [
+  ['#E1623D','#B9472A'], ['#138A82','#0C645E'], ['#E6A516','#C2820A'],
+  ['#8C5A86','#6E4369'], ['#4F7396','#37536F'], ['#C0573F','#9A4230'],
+  ['#3E8E7E','#2C6A60'], ['#B07A2E','#8C5E1F'], ['#7A6AA8','#5C4F84'],
+  ['#5B8A72','#436A56'], ['#A95C6E','#854656'], ['#5680A0','#3E6182']
+];
+
+const LESSONS = [
+  { id:1, n:"الدَّرْسُ الأَوَّلُ", ar:"هَذَا", en:"This (near)", grammar:"Demonstrative · masculine", emoji:"👆",
+    words:[
+      {ar:"بَيْتٌ", tr:"baytun", en:"a house", img:"🏠", g:"m"},
+      {ar:"مَسْجِدٌ", tr:"masjidun", en:"a mosque", img:"🕌", g:"m"},
+      {ar:"بَابٌ", tr:"bābun", en:"a door", img:"🚪", g:"m"},
+      {ar:"كِتَابٌ", tr:"kitābun", en:"a book", img:"📖", g:"m"},
+      {ar:"قَلَمٌ", tr:"qalamun", en:"a pen", img:"🖊️", g:"m"},
+      {ar:"مِفْتَاحٌ", tr:"miftāḥun", en:"a key", img:"🔑", g:"m"},
+      {ar:"مَكْتَبٌ", tr:"maktabun", en:"a desk", img:"🗄️", g:"m"},
+      {ar:"سَرِيرٌ", tr:"sarīrun", en:"a bed", img:"🛏️", g:"m"},
+      {ar:"كُرْسِيٌّ", tr:"kursiyyun", en:"a chair", img:"🪑", g:"m"},
+      {ar:"قَمِيصٌ", tr:"qamīṣun", en:"a shirt", img:"👕", g:"m"},
+      {ar:"نَجْمٌ", tr:"najmun", en:"a star", img:"⭐", g:"m"},
+      {ar:"وَلَدٌ", tr:"waladun", en:"a boy", img:"👦", g:"m"},
+      {ar:"رَجُلٌ", tr:"rajulun", en:"a man", img:"👨", g:"m"},
+      {ar:"طَبِيبٌ", tr:"ṭabībun", en:"a doctor", img:"🧑‍⚕️", g:"m"},
+      {ar:"تَاجِرٌ", tr:"tājirun", en:"a merchant", img:"🧑‍💼", g:"m"},
+    ],
+    mcqs:[
+      // ↓↓ example custom MCQ (your mosque example). Copy or delete this. ↓↓
+      {img:"🕌", prompt:"اِخْتَرِ الصَّحِيحَ", promptEn:"Which one is correct?",
+       options:["هَذَا مَسْجِدٌ","هَذِهِ مَسْجِدٌ"], answer:0, latin:false},
+    ]},
+  { id:2, n:"الدَّرْسُ الثَّانِي", ar:"ذَلِكَ", en:"That (far)", grammar:"Demonstrative · masculine", emoji:"👉",
+    words:[
+      {ar:"كَلْبٌ", tr:"kalbun", en:"a dog", img:"🐕", g:"m"},
+      {ar:"قِطٌّ", tr:"qiṭṭun", en:"a cat", img:"🐈", g:"m"},
+      {ar:"حِمَارٌ", tr:"ḥimārun", en:"a donkey", img:"🫏", g:"m"},
+      {ar:"حِصَانٌ", tr:"ḥiṣānun", en:"a horse", img:"🐎", g:"m"},
+      {ar:"جَمَلٌ", tr:"jamalun", en:"a camel", img:"🐪", g:"m"},
+      {ar:"دِيكٌ", tr:"dīkun", en:"a rooster", img:"🐓", g:"m"},
+      {ar:"مِنْدِيلٌ", tr:"mindīlun", en:"a handkerchief", img:"🧻", g:"m"},
+      {ar:"اِسْمٌ", tr:"ismun", en:"a name", img:"🏷️", g:"m"},
+      {ar:"طَالِبٌ", tr:"ṭālibun", en:"a student", img:"🧑‍🎓", g:"m"},
+      {ar:"مُدَرِّسٌ", tr:"mudarrisun", en:"a teacher", img:"🧑‍🏫", g:"m"},
+    ]},
+  { id:3, n:"الدَّرْسُ الثَّالِثُ", ar:"الـ", en:"The (al‑)", grammar:"Definite article · sun & moon letters", emoji:"🌙",
+    words:[
+      {ar:"قَمَرٌ", tr:"qamarun", en:"a moon", img:"🌙", g:"m"},
+      {ar:"شَمْسٌ", tr:"shamsun", en:"a sun", img:"☀️", g:"f"},
+      {ar:"نَهْرٌ", tr:"nahrun", en:"a river", img:"🏞️", g:"m"},
+      {ar:"وَرَقٌ", tr:"waraqun", en:"paper", img:"📄", g:"m"},
+      {ar:"سَمَكٌ", tr:"samakun", en:"fish", img:"🐟", g:"m"},
+      {ar:"طَعَامٌ", tr:"ṭa‘āmun", en:"food", img:"🍽️", g:"m"},
+      {ar:"دُكَّانٌ", tr:"dukkānun", en:"a shop", img:"🏪", g:"m"},
+    ]},
+  { id:4, n:"الدَّرْسُ الرَّابِعُ", ar:"حُرُوفُ الجَرِّ", en:"Prepositions", grammar:"in · on · from · to · where", emoji:"🧭",
+    words:[
+      {ar:"فِي", tr:"fī", en:"in", img:"📥", g:null},
+      {ar:"عَلَى", tr:"‘alā", en:"on", img:"⬆️", g:null},
+      {ar:"مِنْ", tr:"min", en:"from", img:"↩️", g:null},
+      {ar:"إِلَى", tr:"ilā", en:"to / towards", img:"➡️", g:null},
+      {ar:"أَيْنَ", tr:"ayna", en:"where?", img:"❓", g:null},
+      {ar:"غُرْفَةٌ", tr:"ghurfatun", en:"a room", img:"🛋️", g:"f"},
+      {ar:"حَقِيبَةٌ", tr:"ḥaqībatun", en:"a bag", img:"🎒", g:"f"},
+      {ar:"مَطْبَخٌ", tr:"maṭbakhun", en:"a kitchen", img:"🍳", g:"m"},
+      {ar:"حَمَّامٌ", tr:"ḥammāmun", en:"a bathroom", img:"🛁", g:"m"},
+    ]},
+  { id:5, n:"الدَّرْسُ الخَامِسُ", ar:"هَذِهِ", en:"This (fem.)", grammar:"Feminine demonstrative · nouns", emoji:"🌸",
+    words:[
+      {ar:"بِنْتٌ", tr:"bintun", en:"a girl", img:"👧", g:"f"},
+      {ar:"أُمٌّ", tr:"ummun", en:"a mother", img:"👩", g:"f"},
+      {ar:"أُخْتٌ", tr:"ukhtun", en:"a sister", img:"👩‍🦰", g:"f"},
+      {ar:"سَيَّارَةٌ", tr:"sayyāratun", en:"a car", img:"🚗", g:"f"},
+      {ar:"دَرَّاجَةٌ", tr:"darrājatun", en:"a bicycle", img:"🚲", g:"f"},
+      {ar:"بَقَرَةٌ", tr:"baqaratun", en:"a cow", img:"🐄", g:"f"},
+      {ar:"شَجَرَةٌ", tr:"shajaratun", en:"a tree", img:"🌳", g:"f"},
+      {ar:"نَافِذَةٌ", tr:"nāfidhatun", en:"a window", img:"🪟", g:"f"},
+      {ar:"سَاعَةٌ", tr:"sā‘atun", en:"a watch / clock", img:"⌚", g:"f"},
+    ]},
+  { id:6, n:"الدَّرْسُ السَّادِسُ", ar:"تِلْكَ", en:"That (fem.)", grammar:"Feminine far demonstrative", emoji:"🦆",
+    words:[
+      {ar:"دَجَاجَةٌ", tr:"dajājatun", en:"a hen", img:"🐔", g:"f"},
+      {ar:"بَطَّةٌ", tr:"baṭṭatun", en:"a duck", img:"🦆", g:"f"},
+      {ar:"زَهْرَةٌ", tr:"zahratun", en:"a flower", img:"🌸", g:"f"},
+      {ar:"تُفَّاحَةٌ", tr:"tuffāḥatun", en:"an apple", img:"🍎", g:"f"},
+      {ar:"بَيْضَةٌ", tr:"bayḍatun", en:"an egg", img:"🥚", g:"f"},
+      {ar:"سَبُّورَةٌ", tr:"sabbūratun", en:"a blackboard", img:"📋", g:"f"},
+    ]},
+  { id:7, n:"الدَّرْسُ السَّابِعُ", ar:"مَنْ · هُوَ · هِيَ", en:"Who & pronouns", grammar:"People & separate pronouns", emoji:"🧑",
+    words:[
+      {ar:"مَنْ", tr:"man", en:"who?", img:"❓", g:null},
+      {ar:"هُوَ", tr:"huwa", en:"he", img:"🧍", g:null},
+      {ar:"هِيَ", tr:"hiya", en:"she", img:"🧍‍♀️", g:null},
+      {ar:"أَبٌ", tr:"abun", en:"a father", img:"👨", g:"m"},
+      {ar:"جَدٌّ", tr:"jaddun", en:"a grandfather", img:"👴", g:"m"},
+      {ar:"جَدَّةٌ", tr:"jaddatun", en:"a grandmother", img:"👵", g:"f"},
+      {ar:"مُهَنْدِسٌ", tr:"muhandisun", en:"an engineer", img:"👷", g:"m"},
+      {ar:"فَلَّاحٌ", tr:"fallāḥun", en:"a farmer", img:"🧑‍🌾", g:"m"},
+    ]},
+  { id:8, n:"الدَّرْسُ الثَّامِنُ", ar:"الإِضَافَةُ", en:"Possession", grammar:"Genitive construct · places", emoji:"🏫",
+    words:[
+      {ar:"مَدْرَسَةٌ", tr:"madrasatun", en:"a school", img:"🏫", g:"f"},
+      {ar:"جَامِعَةٌ", tr:"jāmi‘atun", en:"a university", img:"🎓", g:"f"},
+      {ar:"مُسْتَشْفًى", tr:"mustashfan", en:"a hospital", img:"🏥", g:"m"},
+      {ar:"سُوقٌ", tr:"sūqun", en:"a market", img:"🛒", g:"m"},
+      {ar:"مَكْتَبَةٌ", tr:"maktabatun", en:"a library", img:"📚", g:"f"},
+      {ar:"مَدِينَةٌ", tr:"madīnatun", en:"a city", img:"🏙️", g:"f"},
+    ]},
+  { id:9, n:"الدَّرْسُ التَّاسِعُ", ar:"الضَّمَائِرُ", en:"My, your, his", grammar:"Attached pronouns", emoji:"🔗",
+    words:[
+      {ar:"ـِي", tr:"-ī", en:"my", img:"🙋", g:null},
+      {ar:"ـكَ", tr:"-ka", en:"your (m.)", img:"👈", g:null},
+      {ar:"ـكِ", tr:"-ki", en:"your (f.)", img:"👈", g:null},
+      {ar:"ـهُ", tr:"-hu", en:"his", img:"👨", g:null},
+      {ar:"ـهَا", tr:"-hā", en:"her", img:"👩", g:null},
+      {ar:"صَدِيقٌ", tr:"ṣadīqun", en:"a friend", img:"🤝", g:"m"},
+      {ar:"أَخٌ", tr:"akhun", en:"a brother", img:"👦", g:"m"},
+      {ar:"اِبْنٌ", tr:"ibnun", en:"a son", img:"👶", g:"m"},
+    ]},
+  { id:10, n:"الدَّرْسُ العَاشِرُ", ar:"الصِّفَةُ", en:"Adjectives", grammar:"Describing nouns", emoji:"🎨",
+    words:[
+      {ar:"كَبِيرٌ", tr:"kabīrun", en:"big", img:"🐘", g:null},
+      {ar:"صَغِيرٌ", tr:"ṣaghīrun", en:"small", img:"🐭", g:null},
+      {ar:"جَدِيدٌ", tr:"jadīdun", en:"new", img:"✨", g:null},
+      {ar:"قَدِيمٌ", tr:"qadīmun", en:"old", img:"🏚️", g:null},
+      {ar:"جَمِيلٌ", tr:"jamīlun", en:"beautiful", img:"😍", g:null},
+      {ar:"طَوِيلٌ", tr:"ṭawīlun", en:"tall / long", img:"📏", g:null},
+      {ar:"قَصِيرٌ", tr:"qaṣīrun", en:"short", img:"📐", g:null},
+      {ar:"حَارٌّ", tr:"ḥārrun", en:"hot", img:"🔥", g:null},
+      {ar:"بَارِدٌ", tr:"bāridun", en:"cold", img:"❄️", g:null},
+      {ar:"نَظِيفٌ", tr:"naẓīfun", en:"clean", img:"🧼", g:null},
+      {ar:"رَخِيصٌ", tr:"rakhīṣun", en:"cheap", img:"🏷️", g:null},
+      {ar:"غَالٍ", tr:"ghālin", en:"expensive", img:"💰", g:null},
+    ]},
+  { id:11, n:"الدَّرْسُ الْحَادِيَ عَشَرَ", ar:"الأَعْدَادُ", en:"Numbers 1–10", grammar:"Counting", emoji:"🔢",
+    words:[
+      {ar:"وَاحِدٌ", tr:"wāḥidun", en:"one (1)", img:"1️⃣", g:null},
+      {ar:"اِثْنَانِ", tr:"ithnāni", en:"two (2)", img:"2️⃣", g:null},
+      {ar:"ثَلَاثَةٌ", tr:"thalāthatun", en:"three (3)", img:"3️⃣", g:null},
+      {ar:"أَرْبَعَةٌ", tr:"arba‘atun", en:"four (4)", img:"4️⃣", g:null},
+      {ar:"خَمْسَةٌ", tr:"khamsatun", en:"five (5)", img:"5️⃣", g:null},
+      {ar:"سِتَّةٌ", tr:"sittatun", en:"six (6)", img:"6️⃣", g:null},
+      {ar:"سَبْعَةٌ", tr:"sab‘atun", en:"seven (7)", img:"7️⃣", g:null},
+      {ar:"ثَمَانِيَةٌ", tr:"thamāniyatun", en:"eight (8)", img:"8️⃣", g:null},
+      {ar:"تِسْعَةٌ", tr:"tis‘atun", en:"nine (9)", img:"9️⃣", g:null},
+      {ar:"عَشَرَةٌ", tr:"‘asharatun", en:"ten (10)", img:"🔟", g:null},
+    ]},
+  { id:12, n:"الدَّرْسُ الثَّانِيَ عَشَرَ", ar:"الأُسْرَةُ", en:"Family & jobs", grammar:"People around us", emoji:"👨‍👩‍👧‍👦",
+    words:[
+      {ar:"أُسْرَةٌ", tr:"usratun", en:"a family", img:"👨‍👩‍👧‍👦", g:"f"},
+      {ar:"طِفْلٌ", tr:"ṭiflun", en:"a child", img:"🧒", g:"m"},
+      {ar:"عَمٌّ", tr:"‘ammun", en:"a paternal uncle", img:"👨", g:"m"},
+      {ar:"خَالٌ", tr:"khālun", en:"a maternal uncle", img:"🧔", g:"m"},
+      {ar:"عَمَّةٌ", tr:"‘ammatun", en:"a paternal aunt", img:"👩", g:"f"},
+      {ar:"خَالَةٌ", tr:"khālatun", en:"a maternal aunt", img:"👩‍🦱", g:"f"},
+      {ar:"إِمَامٌ", tr:"imāmun", en:"an imam", img:"🧕", g:"m"},
+      {ar:"وَزِيرٌ", tr:"wazīrun", en:"a minister", img:"🎩", g:"m"},
+    ]},
+];
+
+/* ---------- persistence (works on Vercel; degrades safely in preview) ---------- */
+const store = {
+  get(k,d){ try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} }
+};
+
+let selected = new Set();
+let mode = 'flip';
+let xp = store.get('madinah_xp', 0);
+let deck = [], idx = 0, knownCount = 0, sessionLessonIds = [];
+
+const $ = s => document.querySelector(s);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+function setXp(v){ xp=v; store.set('madinah_xp',xp); $('#xpVal').textContent=xp; }
+
+document.querySelectorAll('#modeSeg .seg-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    mode=b.dataset.mode;
+    document.querySelectorAll('#modeSeg .seg-btn').forEach(x=>x.classList.toggle('on', x===b));
+    $('#modeHint').innerHTML = mode==='flip'
+      ? 'Flip a card to reveal its meaning. Tap a lesson to start, or tick several and press <b>Practise</b>.'
+      : 'Pick the right answer — e.g. choose <span class="ar">هَذَا</span> / <span class="ar">هَذِهِ</span> for the picture. Tick lessons and press <b>Practise</b>.';
+  });
+});
+function renderLessons(){
+  const list=$('#lessonList'); list.innerHTML='';
+  LESSONS.forEach((L,i)=>{
+    const [c,cd]=COLORS[i%COLORS.length];
+    const el=document.createElement('div');
+    el.className='lesson'; el.dataset.id=L.id;
+    el.innerHTML=`
+      <div class="l-emoji" style="background:linear-gradient(145deg,${c},${cd})">${L.emoji}</div>
+      <div class="l-body" style="text-align:right">
+        <div class="l-title ar">${L.n}</div>
+        <div class="l-sub" style="direction:rtl"><span class="a">${L.ar}</span> · ${L.en}</div>
+        <div class="l-meta" style="justify-content:flex-end"><span class="pill">${L.words.length} words</span><span>${L.grammar}</span></div>
+      </div>
+      <div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`;
+    el.querySelector('.check').addEventListener('click', e=>{ e.stopPropagation(); toggleSelect(L.id, el); });
+    el.addEventListener('click', ()=> startPractice([L.id]) );
+    list.appendChild(el);
+  });
+  updateBar();
+}
+function toggleSelect(id, el){
+  if(selected.has(id)){ selected.delete(id); el.classList.remove('sel'); }
+  else { selected.add(id); el.classList.add('sel'); }
+  updateBar();
+}
+function updateBar(){
+  const ids=[...selected];
+  const cards=LESSONS.filter(L=>selected.has(L.id)).reduce((n,L)=>n+L.words.length,0);
+  $('#selSummary').textContent=`${ids.length} selected`;
+  $('#cardCount').textContent=cards?`${cards} cards`:'pick lessons';
+  $('#startBtn').disabled=ids.length===0;
+  $('#toggleAll').textContent=(ids.length===LESSONS.length)?'Clear all':'Select all';
+}
+$('#toggleAll').addEventListener('click', ()=>{
+  const all=selected.size===LESSONS.length;
+  selected=new Set(all?[]:LESSONS.map(L=>L.id));
+  document.querySelectorAll('.lesson').forEach(el=>el.classList.toggle('sel', selected.has(+el.dataset.id)));
+  updateBar();
+});
+$('#startBtn').addEventListener('click', ()=> startPractice([...selected]) );
+
+function show(screen){
+  ['selectScreen','practiceScreen','doneScreen'].forEach(s=>$('#'+s).classList.toggle('on', s===screen));
+  $('#startBar').style.display=(screen==='selectScreen')?'block':'none';
+  window.scrollTo(0,0);
+}
+
+function buildMcq(w, pool){
+  if(w.g==='m' || w.g==='f'){
+    const opts=shuffle([
+      {t:`هَذَا ${w.ar}`, c:w.g==='m'},
+      {t:`هَذِهِ ${w.ar}`, c:w.g==='f'}
+    ]);
+    return {kind:'mcq', img:w.img, ar:w.ar, tr:w.tr, en:w.en,
+      prompt:'اِخْتَرِ الصَّحِيحَ', promptEn:'Pick the correct demonstrative',
+      options:opts.map(o=>o.t), answer:opts.findIndex(o=>o.c), latin:false};
+  } else {
+    const distract=shuffle(pool.filter(x=>x.en!==w.en)).slice(0,2).map(x=>x.en);
+    const opts=shuffle([w.en, ...distract]);
+    return {kind:'mcq', img:w.img, ar:w.ar, tr:w.tr, en:w.en, showWord:true,
+      prompt:'مَا مَعْنَى هَذِهِ الكَلِمَةِ؟', promptEn:'What does this word mean?',
+      options:opts, answer:opts.indexOf(w.en), latin:true};
+  }
+}
+function buildDeck(ids){
+  const lessons=LESSONS.filter(L=>ids.includes(L.id));
+  const words=lessons.flatMap(L=>L.words);
+  if(mode==='flip') return shuffle(words.map(w=>({kind:'flip', ...w})));
+  const items=[];
+  lessons.forEach(L=>(L.mcqs||[]).forEach(m=>items.push({
+    kind:'mcq', img:m.img, prompt:m.prompt||'اِخْتَرِ الصَّحِيحَ', promptEn:m.promptEn||'',
+    options:m.options.slice(), answer:m.answer, latin:!!m.latin, showWord:false
+  })));
+  words.forEach(w=>items.push(buildMcq(w, words)));
+  return shuffle(items);
+}
+
+function startPractice(ids){
+  if(!ids.length) return;
+  sessionLessonIds=ids;
+  deck=buildDeck(ids);
+  idx=0; knownCount=0;
+  show('practiceScreen'); renderCard();
+}
+function renderCard(){
+  $('#bar').style.width=(idx/deck.length*100)+'%';
+  const item=deck[idx];
+  if(item.kind==='flip') renderFlip(item); else renderMcq(item);
+}
+function renderFlip(w){
+  const area=$('#cardArea');
+  const showEmoji=w.img && w.img.trim()!=='';
+  area.innerHTML=`
+    <div class="prompt-q">Recall the meaning</div>
+    <div class="prompt-sub">then tap to check</div>
+    <div class="flip" id="flip"><div class="flip-inner">
+      <div class="face front">
+        ${showEmoji?`<div class="emoji-big">${w.img}</div>`:''}
+        <div class="word-ar ar">${w.ar}</div>
+        <div class="tap-hint">Tap to reveal</div>
+      </div>
+      <div class="face back">
+        ${showEmoji?`<div class="emoji-big">${w.img}</div>`:''}
+        <div class="meaning">${w.en}</div>
+        <div class="translit">${w.tr}</div>
+        <div class="word-ar ar">${w.ar}</div>
+      </div>
+    </div></div>
+    <div id="ctaArea"></div>`;
+  const flip=$('#flip'); let revealed=false;
+  flip.addEventListener('click', ()=>{
+    if(revealed) return; revealed=true; flip.classList.add('flipped');
+    setTimeout(()=>{
+      $('#ctaArea').innerHTML=`<div class="answer-row">
+        <button class="btn ghost" id="reviewBtn">Review again</button>
+        <button class="btn teal" id="knowBtn">I knew it</button></div>`;
+      $('#knowBtn').addEventListener('click', ()=>next(true));
+      $('#reviewBtn').addEventListener('click', ()=>next(false));
+    },280);
+  });
+}
+function renderMcq(item){
+  const area=$('#cardArea');
+  const emoji=item.img?`<div class="emoji-big">${item.img}</div>`:'';
+  const word=(item.latin && item.ar)?`<div class="word-ar ar" style="font-size:40px">${item.ar}</div>`:'';
+  area.innerHTML=`
+    <div class="prompt-q ar">${item.prompt}</div>
+    <div class="prompt-sub">${item.promptEn||''}</div>
+    <div class="mcq-cue">${emoji}${word}</div>
+    <div class="opts" id="opts"></div>
+    <div id="ctaArea"></div>`;
+  const opts=$('#opts');
+  item.options.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'+(item.latin?' latin':'');
+    b.innerHTML=o;
+    b.addEventListener('click', ()=>choose(i,item,opts));
+    opts.appendChild(b);
+  });
+}
+function choose(i,item,opts){
+  const buttons=[...opts.children];
+  buttons.forEach(b=>b.disabled=true);
+  const correct=i===item.answer;
+  buttons[i].classList.add(correct?'correct':'wrong');
+  if(!correct) buttons[item.answer].classList.add('correct');
+  $('#ctaArea').innerHTML=`
+    <div class="result ${correct?'ok':'no'}">${correct?'✓ صَحِيح — Correct!':'✗ The answer is highlighted in green'}</div>
+    <button class="btn teal" id="contBtn">Continue</button>`;
+  $('#contBtn').addEventListener('click', ()=>next(correct));
+}
+function next(known){
+  if(known){ knownCount++; setXp(xp+10); } else { setXp(xp+4); }
+  idx++;
+  if(idx>=deck.length) finish(); else renderCard();
+}
+function finish(){
+  $('#bar').style.width='100%';
+  const total=deck.length;
+  const earned=knownCount*10+(total-knownCount)*4;
+  const acc=Math.round(knownCount/total*100);
+  $('#dXp').textContent='+'+earned;
+  $('#dAcc').textContent=acc+'%';
+  $('#dAccLbl').textContent = mode==='flip'?'Known':'Correct';
+  $('#trophy').textContent=acc>=90?'🏆':acc>=60?'🎉':'💪';
+  $('#doneTitle').textContent=acc>=90?'Mumtāz! Excellent!':acc>=60?'Well done!':'Good effort!';
+  $('#doneSub').textContent=`${total} card${total>1?'s':''} · ${knownCount} ${mode==='flip'?'known':'correct'}.`;
+  show('doneScreen');
+}
+
+$('#closeBtn').addEventListener('click', ()=> show('selectScreen') );
+$('#homeBtn').addEventListener('click', ()=> show('selectScreen') );
+$('#againBtn').addEventListener('click', ()=> startPractice(sessionLessonIds) );
+
+setXp(xp); renderLessons(); show('selectScreen');
+</script>
+</body>
+</html>
